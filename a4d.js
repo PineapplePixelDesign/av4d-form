@@ -1,3 +1,4 @@
+
 /* =================================================================
    CONFIGURATIE
    Pas onderstaand object aan voor jouw school of vereniging.
@@ -251,6 +252,17 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function hasGroup12() {
     return getParticipants().some(p => GROUP12.includes(p.querySelector('.child-group').value));
+  }
+  /* BUGFIX: geboortedatum + shirtmaat alleen verplicht als meeloper */
+  function guideHasAnyMeeloper() {
+    const container = document.getElementById('guideAvailabilityContainer');
+    if (!container) return false;
+    return !!container.querySelector('.beschikbaar-meeloper:checked');
+  }
+  function extraGuideHasAnyMeeloper() {
+    const container = document.getElementById('extraGuideAvailabilityContainer');
+    if (!container) return false;
+    return !!container.querySelector('.extra-beschikbaar-meeloper:checked');
   }
 
   /* ---- Shirt-logica: groep 1/2 meelopers dragen eigen shirt ---- */
@@ -948,18 +960,21 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (n === 3) {
-      const guideGbEl = document.getElementById('guide-geboortedatum');
-      if (!guideGbEl.value) {
-        showFieldError(guideGbEl, 'Vul uw geboortedatum in.');
-        guideGbEl.focus();
-        return false;
-      }
-      const guideKlEl = document.getElementById('guide-kledingmaat');
-      const guideKlWrap = document.getElementById('guide-kledingmaat-wrap');
-      if (!guideKlWrap?.classList.contains('av4d-hidden') && !guideKlEl.value) {
-        showFieldError(guideKlEl, 'Selecteer een maat shirt.');
-        guideKlEl.focus();
-        return false;
+      /* BUGFIX: alleen verplicht als meeloper */
+      if (hasGroup12() || guideHasAnyMeeloper()) {
+        const guideGbEl = document.getElementById('guide-geboortedatum');
+        if (!guideGbEl.value) {
+          showFieldError(guideGbEl, 'Vul uw geboortedatum in.');
+          guideGbEl.focus();
+          return false;
+        }
+        const guideKlEl = document.getElementById('guide-kledingmaat');
+        const guideKlWrap = document.getElementById('guide-kledingmaat-wrap');
+        if (!guideKlWrap?.classList.contains('av4d-hidden') && !guideKlEl.value) {
+          showFieldError(guideKlEl, 'Selecteer een maat shirt.');
+          guideKlEl.focus();
+          return false;
+        }
       }
       const extraSection = document.getElementById('extraGuideSection');
       if (extraSection && !extraSection.hidden) {
@@ -975,18 +990,21 @@ document.addEventListener('DOMContentLoaded', () => {
           extraAchternaamEl.focus();
           return false;
         }
-        const extraGbEl = document.getElementById('extra-guide-geboortedatum');
-        if (!extraGbEl.value) {
-          showFieldError(extraGbEl, 'Vul de geboortedatum van de extra begeleider in.');
-          extraGbEl.focus();
-          return false;
-        }
-        const extraKlEl = document.getElementById('extra-guide-kledingmaat');
-        const extraKlWrap = document.getElementById('extra-guide-kledingmaat-wrap');
-        if (!extraKlWrap?.classList.contains('av4d-hidden') && !extraKlEl.value) {
-          showFieldError(extraKlEl, 'Selecteer een maat shirt voor de extra begeleider.');
-          extraKlEl.focus();
-          return false;
+        /* BUGFIX: alleen verplicht als meeloper */
+        if (hasGroup12() || extraGuideHasAnyMeeloper()) {
+          const extraGbEl = document.getElementById('extra-guide-geboortedatum');
+          if (!extraGbEl.value) {
+            showFieldError(extraGbEl, 'Vul de geboortedatum van de extra begeleider in.');
+            extraGbEl.focus();
+            return false;
+          }
+          const extraKlEl = document.getElementById('extra-guide-kledingmaat');
+          const extraKlWrap = document.getElementById('extra-guide-kledingmaat-wrap');
+          if (!extraKlWrap?.classList.contains('av4d-hidden') && !extraKlEl.value) {
+            showFieldError(extraKlEl, 'Selecteer een maat shirt voor de extra begeleider.');
+            extraKlEl.focus();
+            return false;
+          }
         }
       }
       if (hasGroup12()) {
