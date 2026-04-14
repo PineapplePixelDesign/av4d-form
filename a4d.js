@@ -253,7 +253,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function hasGroup12() {
     return getParticipants().some(p => GROUP12.includes(p.querySelector('.child-group').value));
   }
-  /* BUGFIX: geboortedatum + shirtmaat alleen verplicht als meeloper */
+  /* BUGFIX-001: geboortedatum + shirtmaat alleen verplicht als meeloper */
   function guideHasAnyMeeloper() {
     const container = document.getElementById('guideAvailabilityContainer');
     if (!container) return false;
@@ -832,6 +832,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const naAanmeldingNote = document.getElementById('naAanmeldingBegeleidersNote');
     if (naAanmeldingNote) naAanmeldingNote.hidden = !heeftNietBetalendeMeeloper;
 
+    /* BUGFIX-002: "ingepland als begeleider" note alleen tonen bij groep 3-8 meeloper OF hoofdbegeleider,
+       NIET bij verplichte groep 1/2 meeloper */
+    const heeftHoofdbegeleider = !!(
+      document.querySelector('.beschikbaar-hoofdbegeleider:checked') ||
+      document.querySelector('.extra-beschikbaar-hoofdbegeleider:checked')
+    );
+    const naInplanNote = document.getElementById('naAanmeldingInplanNote');
+    if (naInplanNote) naInplanNote.hidden = !(heeftNietBetalendeMeeloper || heeftHoofdbegeleider);
+
     const overview  = document.getElementById('costOverview');
     const totalRow  = document.getElementById('costTotalRow');
 
@@ -960,7 +969,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (n === 3) {
-      /* BUGFIX: alleen verplicht als meeloper */
+      /* BUGFIX-001: alleen verplicht als meeloper */
       if (hasGroup12() || guideHasAnyMeeloper()) {
         const guideGbEl = document.getElementById('guide-geboortedatum');
         if (!guideGbEl.value) {
@@ -990,7 +999,7 @@ document.addEventListener('DOMContentLoaded', () => {
           extraAchternaamEl.focus();
           return false;
         }
-        /* BUGFIX: alleen verplicht als meeloper */
+        /* BUGFIX-001: alleen verplicht als meeloper */
         if (hasGroup12() || extraGuideHasAnyMeeloper()) {
           const extraGbEl = document.getElementById('extra-guide-geboortedatum');
           if (!extraGbEl.value) {
